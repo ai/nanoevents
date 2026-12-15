@@ -5,7 +5,7 @@ import { createNanoEvents } from '../index.js'
 
 test('is empty from the beginning', () => {
   let ee = createNanoEvents()
-  deepStrictEqual(ee.events, {})
+  deepStrictEqual(ee.events, { __proto__: null })
 })
 
 test('adds listeners', () => {
@@ -145,4 +145,23 @@ test('allows to replace listeners', () => {
 
   ee1.emit('B')
   equal(bCalls, 1)
+})
+
+test('supports events named after Object.prototype members', () => {
+  let ee = createNanoEvents()
+  let calls = 0
+  ee.emit('constructor')
+  ee.on('__proto__', () => {
+    calls += 1
+  })
+  ee.on('constructor', () => {
+    calls += 1
+  })
+  ee.on('toString', () => {
+    calls += 1
+  })
+  ee.emit('__proto__')
+  ee.emit('constructor')
+  ee.emit('toString')
+  equal(calls, 3)
 })
